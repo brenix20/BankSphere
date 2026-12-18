@@ -1,0 +1,21 @@
+docker compose psservices:
+  db:
+    image: mysql:8.4
+    container_name: banksphere-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - banksphere-db:/var/lib/mysql
+      # os .sql desta pasta correm UMA vez, na primeira criação da BD
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  banksphere-db:

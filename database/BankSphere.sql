@@ -1,119 +1,120 @@
+create database BankSphere;
 
-CREATE DATABASE gestao_bancaria;
+use BankSphere;
 
-USE gestao_bancaria;
-
--- 1. UTILIZADORES
-CREATE TABLE utilizadores (
-    id_utilizador INT AUTO_INCREMENT PRIMARY KEY,
-    email VARCHAR(150) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    tipo ENUM('cliente', 'admin') DEFAULT 'cliente',
-    estado ENUM('ativo', 'inativo', 'bloqueado') DEFAULT 'ativo',
-    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE Utilizadores (
+    Id_Utilizador INT AUTO_INCREMENT PRIMARY KEY,
+    Email VARCHAR(150) NOT NULL UNIQUE,
+    Password VARCHAR(255) NOT NULL,
+    Tipo ENUM('cliente', 'admin') DEFAULT 'cliente',
+    Estado ENUM('ativo', 'inativo', 'bloqueado') DEFAULT 'ativo',
+    Data_Criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. CLIENTES
-CREATE TABLE clientes (
-    id_cliente INT AUTO_INCREMENT PRIMARY KEY,
-    id_utilizador INT NOT NULL UNIQUE,
-    nome VARCHAR(150) NOT NULL,
-    nif CHAR(9) NOT NULL UNIQUE,
-    data_nascimento DATE NOT NULL,
-    telefone VARCHAR(20),
-    morada VARCHAR(255),
-    codigo_postal VARCHAR(10),
-    cidade VARCHAR(100),
-    FOREIGN KEY (id_utilizador) REFERENCES utilizadores(id_utilizador)
+
+CREATE TABLE Clientes (
+    Id_Cliente INT AUTO_INCREMENT PRIMARY KEY,
+    Id_Utilizador INT NOT NULL UNIQUE,
+    Nome VARCHAR(150) NOT NULL,
+    NIF CHAR(9) NOT NULL UNIQUE,
+    Data_Nascimento DATE NOT NULL,
+    Telefone VARCHAR(20),
+    Morada VARCHAR(255),
+    Codigo_Postal VARCHAR(10),
+    Cidade VARCHAR(100),
+    FOREIGN KEY (Id_Utilizador) REFERENCES Utilizadores(Id_Utilizador)
 );
 
--- 3. CONTAS BANCARIAS
-CREATE TABLE contas (
-    id_conta INT AUTO_INCREMENT PRIMARY KEY,
-    id_cliente INT NOT NULL,
-    numero_conta VARCHAR(30) NOT NULL UNIQUE,
-    iban VARCHAR(34) NOT NULL UNIQUE,
-    tipo ENUM('corrente', 'poupanca') DEFAULT 'corrente',
-    saldo DECIMAL(15,2) DEFAULT 0.00,
-    moeda VARCHAR(3) DEFAULT 'EUR',
-    estado ENUM('ativa', 'bloqueada', 'encerrada') DEFAULT 'ativa',
-    data_abertura TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_cliente) REFERENCES clientes(id_cliente)
+
+CREATE TABLE Contas (
+    Id_Conta INT AUTO_INCREMENT PRIMARY KEY,
+    Id_Cliente INT NOT NULL,
+    Numero_Conta VARCHAR(30) NOT NULL UNIQUE,
+    IBAN VARCHAR(34) NOT NULL UNIQUE,
+    Tipo ENUM('corrente', 'poupanca') DEFAULT 'corrente',
+    Saldo DECIMAL(15,2) DEFAULT 0.00,
+    Moeda VARCHAR(3) DEFAULT 'EUR',
+    Estado ENUM('ativa', 'bloqueada', 'encerrada') DEFAULT 'ativa',
+    Data_Abertura TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (Id_Cliente) REFERENCES Clientes(Id_Cliente)
 );
 
--- 4. CARTOES BANCARIOS
-CREATE TABLE cartoes (
-    id_cartao INT AUTO_INCREMENT PRIMARY KEY,
-    id_conta INT NOT NULL,
-    numero_cartao VARCHAR(30) NOT NULL UNIQUE,
-    tipo ENUM('debito', 'credito') DEFAULT 'debito',
-    validade DATE NOT NULL,
-    estado ENUM('ativo', 'bloqueado', 'expirado') DEFAULT 'ativo',
-    FOREIGN KEY (id_conta) REFERENCES contas(id_conta)
+
+CREATE TABLE Cartoes (
+    Id_Cartao INT AUTO_INCREMENT PRIMARY KEY,
+    Id_Conta INT NOT NULL,
+    Numero_Cartao VARCHAR(30) NOT NULL UNIQUE,
+    Tipo ENUM('debito', 'credito') DEFAULT 'debito',
+    Validade DATE NOT NULL,
+    Estado ENUM('ativo', 'bloqueado', 'expirado') DEFAULT 'ativo',
+    FOREIGN KEY (Id_Conta) REFERENCES Contas(Id_Conta)
 );
 
--- 5. BENEFICIARIOS
-CREATE TABLE beneficiarios (
-    id_beneficiario INT AUTO_INCREMENT PRIMARY KEY,
-    id_cliente INT NOT NULL,
-    nome VARCHAR(150) NOT NULL,
-    iban VARCHAR(34) NOT NULL,
-    banco VARCHAR(100),
-    data_adicao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_cliente) REFERENCES clientes(id_cliente)
+
+CREATE TABLE Beneficiarios (
+    Id_Beneficiario INT AUTO_INCREMENT PRIMARY KEY,
+    Id_Cliente INT NOT NULL,
+    Nome VARCHAR(150) NOT NULL,
+    IBAN VARCHAR(34) NOT NULL,
+    Banco VARCHAR(100),
+    Data_Adicao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (Id_Cliente) REFERENCES Clientes(Id_Cliente)
 );
 
--- 6. TRANSACOES
-CREATE TABLE transacoes (
-    id_transacao INT AUTO_INCREMENT PRIMARY KEY,
-    id_conta INT NOT NULL,
-    tipo ENUM(
+
+CREATE TABLE Transacoes (
+    Id_Transacao INT AUTO_INCREMENT PRIMARY KEY,
+    Id_Conta INT NOT NULL,
+    Tipo ENUM(
         'deposito',
         'levantamento',
         'transferencia_enviada',
         'transferencia_recebida',
         'pagamento'
     ) NOT NULL,
-    valor DECIMAL(15,2) NOT NULL,
-    descricao VARCHAR(255),
-    estado ENUM('pendente', 'concluida', 'cancelada', 'falhada')
+    Valor DECIMAL(15,2) NOT NULL,
+    Descricao VARCHAR(255),
+    Estado ENUM('pendente', 'concluida', 'cancelada', 'falhada')
         DEFAULT 'concluida',
-    data_transacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_conta) REFERENCES contas(id_conta)
+    Data_Transacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (Id_Conta) REFERENCES Contas(Id_Conta)
 );
 
--- 7. PAGAMENTOS
-CREATE TABLE pagamentos (
-    id_pagamento INT AUTO_INCREMENT PRIMARY KEY,
-    id_transacao INT NOT NULL,
-    entidade VARCHAR(100) NOT NULL,
-    referencia VARCHAR(30) NOT NULL,
-    valor DECIMAL(15,2) NOT NULL,
-    data_pagamento TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_transacao) REFERENCES transacoes(id_transacao)
+
+CREATE TABLE Pagamentos (
+    Id_Pagamento INT AUTO_INCREMENT PRIMARY KEY,
+    Id_Transacao INT NOT NULL,
+    Entidade VARCHAR(100) NOT NULL,
+    Referencia VARCHAR(30) NOT NULL,
+    Valor DECIMAL(15,2) NOT NULL,
+    Data_Pagamento TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (Id_Transacao) REFERENCES Transacoes(Id_Transacao)
 );
 
--- 8. EMPRESTIMOS
-CREATE TABLE emprestimos (
-    id_emprestimo INT AUTO_INCREMENT PRIMARY KEY,
-    id_cliente INT NOT NULL,
-    valor DECIMAL(15,2) NOT NULL,
-    taxa_juros DECIMAL(5,2) NOT NULL,
-    prazo_meses INT NOT NULL,
-    prestacao_mensal DECIMAL(15,2),
-    estado ENUM('simulado', 'pendente', 'aprovado', 'rejeitado')
+
+CREATE TABLE Emprestimos (
+    Id_Emprestimo INT AUTO_INCREMENT PRIMARY KEY,
+    Id_Cliente INT NOT NULL,
+    Valor DECIMAL(15,2) NOT NULL,
+    Taxa_Juros DECIMAL(5,2) NOT NULL,
+    Prazo_Meses INT NOT NULL,
+    Prestacao_Mensal DECIMAL(15,2),
+    Estado ENUM('simulado', 'pendente', 'aprovado', 'rejeitado')
         DEFAULT 'simulado',
-    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_cliente) REFERENCES clientes(id_cliente)
+    Data_Pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (Id_Cliente) REFERENCES Clientes(Id_Cliente)
 );
 
--- 9. NOTIFICACOES
-CREATE TABLE notificacoes (
-    id_notificacao INT AUTO_INCREMENT PRIMARY KEY,
-    id_utilizador INT NOT NULL,
-    titulo VARCHAR(150) NOT NULL,
-    mensagem TEXT NOT NULL,
-    lida BOOLEAN DEFAULT FALSE,
-    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_utilizador) REFERENCES utilizadores(id_utilizador)
+
+CREATE TABLE Notificacoes (
+    Id_Notificacao INT AUTO_INCREMENT PRIMARY KEY,
+    Id_Utilizador INT NOT NULL,
+    Titulo VARCHAR(150) NOT NULL,
+    Mensagem TEXT NOT NULL,
+    Lida BOOLEAN DEFAULT FALSE,
+    Data_Criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (Id_Utilizador) REFERENCES Utilizadores(Id_Utilizador)
 );
+
+
+
